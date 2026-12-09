@@ -2,11 +2,11 @@
 
 An HTML document skill for Claude Code, Codex, and any agent that reads `SKILL.md`.
 Once installed, every HTML report, analysis, or teaching page your agent produces comes out in the same look:
-a narrow serif reading column, an indigo/teal palette, dark mode, print styles, and eight ready-made chart components — all in one self-contained file, no CDN.
+a narrow serif reading column, an indigo/teal palette, dark mode, print styles, eight ready-made chart components, and two flowchart components — all in one self-contained file, no CDN.
 
 給 Claude Code、Codex（或任何吃 `SKILL.md` 的 agent）用的 HTML 文件版型 skill。
 裝了之後，agent 產出的每一份 HTML 報告／分析／教材都長成同一套樣子：
-窄欄襯線正文、靛紫青配色、深色模式、列印樣式，還有八種現成的圖表元件。單一檔案、不依賴外部 CDN，可以直接寄給別人。
+窄欄襯線正文、靛紫青配色、深色模式、列印樣式，還有八種現成的圖表元件和兩種流程圖。單一檔案、不依賴外部 CDN，可以直接寄給別人。
 
 ```
 j-html/
@@ -22,6 +22,7 @@ j-html/
 |---|---|
 | **Layout** | Header (kicker, title, subtitle, meta), TL;DR block, callouts (note / warn / ok / tip), metric cards, scrollable tables, `.bleed` for wide figures |
 | **Charts** (pure HTML/SVG) | ranked bars, line trend, grouped columns, composition bar, progress meters, timeline, table sparklines |
+| **Flowcharts** (pure HTML/SVG) | linear flows (auto-stacks on mobile) and branching/loop flows; the agent is told to draw a flowchart instead of explaining steps in prose / 能畫流程圖就不只用文字解釋 |
 | **Built in** | dark mode (follows system), print stylesheet, line length and spacing tuned for long CJK text |
 | **Feedback mode** | click elements → numbered notes → "Copy for Claude 📋" → paste back into the chat |
 | **In-place Q&A cards** | answers to your questions are inserted next to the paragraph you asked about, color-coded per round |

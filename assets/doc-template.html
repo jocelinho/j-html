@@ -26,15 +26,23 @@
      需要更複雜的圖（散點、熱力、桑基）再另外找圖表工具。
   9. 數字是編的就要標「示範資料」— 不要讓假數字看起來像真的。
 
+  ── 流程圖規則（能畫就畫）─────────────────────────────────────
+  10. 只要在講步驟、先後順序、分支判斷、迴圈／重試、資料或請求怎麼
+      流動、系統元件之間誰呼叫誰，就先畫流程圖再寫字。不要用一串
+      「A → B → C」的文字、巢狀清單或長段落代替。
+      直線流程（≤5 步、沒有分支）用元件 9 的 .flow；
+      有分支、迴圈、多條路徑就用元件 10 的 SVG 流程圖。
+      圖下面的文字只補圖畫不出來的東西（為什麼、例外、數字）。
+
   ── feedback mode（選用，預設就掛上）───────────────────────────
-  10. 檔尾的 <script src="dev-feedback.js"> 用相對路徑：把 skill 的
+  11. 檔尾的 <script src="dev-feedback.js"> 用相對路徑：把 skill 的
       assets/dev-feedback.js 複製到跟這份 HTML 同一層才有效，
       放不同層要改成 ../dev-feedback.js；用不到就把那行整行刪掉。
       開啟方式：網址加 #f，或 Ctrl+Shift+F。
-  11. QA 卡片的 CSS/JS 已經內建。使用者在頁面上點文字問問題時，答案要做成
+  12. QA 卡片的 CSS/JS 已經內建。使用者在頁面上點文字問問題時，答案要做成
       可展開的卡片插在那段旁邊 — 每輪換一個顏色，見 SKILL.md 的
       「in-place QA 卡片」一節。
-  12. 產完之後主動用瀏覽器打開成品給使用者看。
+  13. 產完之後主動用瀏覽器打開成品給使用者看。
   ══════════════════════════════════════════════════════════════════
 -->
 <html lang="zh-Hant">
@@ -231,6 +239,40 @@
 
   .spark{width:88px; height:22px; vertical-align:middle}
   .spark path{fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+
+  /* ── 流程圖 ── */
+  /* 直線流程：.node 與 .arrow 交錯排；窄螢幕自動改直排、箭頭轉向下 */
+  .flow{display:flex; align-items:stretch; font-family:var(--face-ui); margin:.2rem 0 0}
+  .flow .node{flex:1 1 0; min-width:0; background:var(--surface); border:1.5px solid var(--s1);
+    border-radius:10px; padding:.65rem .7rem; text-align:center; font-size:.8rem; line-height:1.45;
+    display:flex; flex-direction:column; justify-content:center}
+  .flow .node b{font-size:.88rem; color:var(--ink)}
+  .flow .node small{color:var(--muted); font-size:.74rem; margin-top:.2rem}
+  .flow .node.start,.flow .node.end{border-radius:999px; background:var(--accent-soft); border-color:var(--accent)}
+  .flow .node.decision{border-color:var(--s2); border-style:dashed}
+  .flow .node.stop{border-color:var(--warn); background:var(--warn-bg)}
+  .flow .arrow{flex:0 0 2.2rem; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; color:var(--muted)}
+  .flow .arrow::before{content:"→"; font-size:1.15rem; line-height:1}
+  .flow .arrow[data-label]::after{content:attr(data-label); font-size:.68rem; font-weight:700;
+    color:var(--s2); margin-top:.1rem; white-space:nowrap}
+  @media (max-width:640px){
+    .flow{flex-direction:column}
+    .flow .arrow{flex-basis:1.9rem; flex-direction:row; gap:.4rem}
+    .flow .arrow::before{content:"↓"}
+  }
+  /* 分支／迴圈：inline SVG，配色走變數，深色模式自動跟上 */
+  .flowsvg{width:100%; height:auto; display:block; overflow:visible}
+  .flowsvg .box{fill:var(--surface); stroke:var(--s1); stroke-width:1.5}
+  .flowsvg .term{fill:var(--accent-soft); stroke:var(--accent); stroke-width:1.5}
+  .flowsvg .dec{fill:var(--surface); stroke:var(--s2); stroke-width:1.5; stroke-dasharray:5 3}
+  .flowsvg .stop{fill:var(--warn-bg); stroke:var(--warn); stroke-width:1.5}
+  .flowsvg .edge{fill:none; stroke:var(--muted); stroke-width:1.5}
+  .flowsvg .edge.back{stroke:var(--s2); stroke-dasharray:6 4}
+  .flowsvg .head{fill:var(--muted)} .flowsvg .head.back{fill:var(--s2)}
+  .flowsvg text{font-family:var(--face-ui); font-size:13px; fill:var(--ink); text-anchor:middle}
+  .flowsvg text.sub{font-size:11px; fill:var(--muted)}
+  .flowsvg text.elbl{font-size:11.5px; font-weight:700; fill:var(--s2)}
 
   footer{margin-top:3.6rem; padding-top:1.3rem; border-top:1px solid var(--border);
     font-family:var(--face-ui); font-size:.8rem; color:var(--muted)}
@@ -473,6 +515,69 @@
     </tbody>
   </table>
 </div>
+
+<!-- ═══ 流程元件 9：直線流程圖（≤5 步、沒有分支）═══
+     .node 與 .arrow 一定要交錯排（node arrow node arrow node）。
+     節點種類：預設＝一般步驟、.start／.end＝起點終點（膠囊形）、
+     .decision＝判斷（虛線）、.stop＝停下來／交回給人（警示色）。
+     箭頭要標條件就加 data-label="是"。超過 5 步就拆成兩排或改用元件 10。 -->
+<figure class="bleed">
+  <p class="fig-title">流程圖標題：一句話講這個流程在做什麼</p>
+  <p class="fig-sub">副標：觸發條件、範圍</p>
+  <div class="flow">
+    <div class="node start"><b>起點</b><small>什麼事件觸發</small></div>
+    <div class="arrow"></div>
+    <div class="node"><b>步驟一</b><small>誰做、做什麼</small></div>
+    <div class="arrow"></div>
+    <div class="node decision"><b>判斷</b><small>檢查什麼條件</small></div>
+    <div class="arrow" data-label="通過"></div>
+    <div class="node end"><b>終點</b><small>產出什麼</small></div>
+  </div>
+  <figcaption>圖說：只補圖畫不出來的東西（為什麼這樣排、例外情況）。</figcaption>
+</figure>
+
+<!-- ═══ 流程元件 10：分支／迴圈流程圖（inline SVG）═══
+     座標系：viewBox 0 0 800 230。節點高 52、中心線 y=66；
+     菱形判斷＝中心 (556,66)、半寬 60、半高 40。
+     改節點位置時，連線 path 和箭頭 polygon 要一起改。
+     箭頭不用 <marker>（marker 的 id 在同一頁重複會互相覆蓋），
+     直接在線尾畫一個小三角形 polygon。
+     回頭的線（重試、迴圈）用 .edge.back 虛線＋ .head.back。
+     節點種類：.box 一般、.term 起點終點、.dec 判斷、.stop 停下來／交回給人。 -->
+<figure class="bleed">
+  <p class="fig-title">有分支和迴圈的流程（示範：agent 修 bug 直到測試通過）</p>
+  <p class="fig-sub">失敗就回頭重試，超過上限就停下來交回給人</p>
+  <div class="panel">
+    <svg class="flowsvg" viewBox="0 0 800 230" role="img" aria-label="流程圖：收到 issue，agent 改 code，跑測試，通過就開 draft PR，沒通過且未達 3 次就回頭重改，達到 3 次就交回給人">
+      <!-- 節點 -->
+      <rect class="term" x="16"  y="40" width="116" height="52" rx="26"/>
+      <text x="74"  y="71">收到 issue</text>
+      <rect class="box"  x="172" y="40" width="132" height="52" rx="10"/>
+      <text x="238" y="63">agent 改 code</text><text class="sub" x="238" y="81">只改允許的路徑</text>
+      <rect class="box"  x="344" y="40" width="112" height="52" rx="10"/>
+      <text x="400" y="71">跑測試</text>
+      <polygon class="dec" points="496,66 556,26 616,66 556,106"/>
+      <text x="556" y="71">通過？</text>
+      <rect class="term" x="664" y="40" width="120" height="52" rx="26"/>
+      <text x="724" y="71">開 draft PR</text>
+      <rect class="stop" x="664" y="158" width="120" height="52" rx="10"/>
+      <text x="724" y="189">交回給人</text>
+      <!-- 連線（線尾留 8px 給箭頭） -->
+      <path class="edge" d="M132 66 H164"/><polygon class="head" points="172,66 164,61 164,71"/>
+      <path class="edge" d="M304 66 H336"/><polygon class="head" points="344,66 336,61 336,71"/>
+      <path class="edge" d="M456 66 H488"/><polygon class="head" points="496,66 488,61 488,71"/>
+      <path class="edge" d="M616 66 H656"/><polygon class="head" points="664,66 656,61 656,71"/>
+      <text class="elbl" x="640" y="57">是</text>
+      <!-- 否且未達上限：回頭重試 -->
+      <path class="edge back" d="M556 106 V140 H238 V100"/><polygon class="head back" points="238,92 233,100 243,100"/>
+      <text class="elbl" x="397" y="132">否，未達 3 次 → 重試</text>
+      <!-- 否且達上限：交回給人 -->
+      <path class="edge" d="M556 140 V184 H656"/><polygon class="head" points="664,184 656,179 656,189"/>
+      <text class="elbl" x="610" y="176">達 3 次</text>
+    </svg>
+  </div>
+  <figcaption>圖說：重試上限 3 次是示範數字。</figcaption>
+</figure>
 
 <h2>提示框（四種語意，挑用得到的）</h2>
 <div class="note"><p class="callout-label">NOTE</p><p>重點補充、值得注意的 insight。</p></div>
