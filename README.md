@@ -61,6 +61,16 @@ Start a new session and ask: "make this analysis into an HTML doc". If it doesn'
 3. To annotate the page directly: put `assets/dev-feedback.js` next to the HTML file, open the page with `#f` appended to the URL (or press Ctrl+Shift+F), click elements to comment, then hit **Copy for Claude 📋** and paste into the chat.
    想在頁面上直接標註要改哪裡：把 `dev-feedback.js` 放在 HTML 同一層，網址加 `#f`（或按 Ctrl+Shift+F）→ 點元素留言 → 按「Copy for Claude 📋」→ 貼回對話。
 
+### `--short`
+
+Add `--short` to get only the key points — at most 3 sections, 2 figures, about one or two screens, plus a closing line listing what was left out (ask "expand X" to add it back).
+
+加 `--short` 只講最重要的重點：最多 3 節、2 張圖，一到兩個螢幕讀完，結尾列出省略了什麼（說「展開 X」就補回來）。
+
+```
+/j-html --short summarize this incident
+```
+
 Feedback stays in your browser (memory + localStorage). Nothing is uploaded.
 回饋只存在你的瀏覽器裡，不會上傳到任何 server。
 
