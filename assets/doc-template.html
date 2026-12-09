@@ -1,0 +1,524 @@
+<!doctype html>
+<!--
+  ══════════════════════════════════════════════════════════════════
+  HTML 文件範本 v2 — 給 AI agent 的使用說明
+  ══════════════════════════════════════════════════════════════════
+  1. 複製這個檔案到目的地，改名後填入內容。
+     絕對不要直接編輯 skill 裡的這一份原檔。
+  2. 不要改 <style> 區塊 — 配色（靛紫青）、欄寬（54rem）、字體（襯線）
+     都是定案的樣式系統，你只負責填內容。所有文件才會長得像同一家人。
+  3. 語言：跟使用者的語言一致。中文一律用繁體中文，不要出現簡體中文。
+  4. <title> 和 <h1> 都要換成真正的標題；kicker 放日期＋類別。
+     meta 列＝這份文件的身分證：作者／閱讀時間／資料來源。
+     不要加狀態標籤（草稿／待決策那種）。
+     meta 裡用不到的 span 一律刪掉，不要留佔位字。
+  5. 下面 <body> 裡的內容是「元件展示」— 挑你需要的元件，
+     把示範文字換掉，用不到的整段刪除（包括這段註解）。
+
+  ── 圖表規則（這條要當真）─────────────────────────────────────
+  6. 只要一段話裡有三個以上的數字、或有時間序列、或在講佔比／
+     排名／進度，就先畫圖再寫字。圖放上面、文字當註解，不是反過來。
+     範本內建八種元件（指標卡、排行長條、趨勢折線、分組直條、
+     組成比例條、目標進度條、時間軸、表格 sparkline），
+     照著改數字就好，不要每次重新手刻。
+  7. 圖表和寬表格套 class="bleed" 破欄到 72rem，正文維持 54rem。
+  8. 資料色固定用 --s1..--s5 這個順序，不要跳號、不要循環重複用。
+     需要更複雜的圖（散點、熱力、桑基）再另外找圖表工具。
+  9. 數字是編的就要標「示範資料」— 不要讓假數字看起來像真的。
+
+  ── feedback mode（選用，預設就掛上）───────────────────────────
+  10. 檔尾的 <script src="dev-feedback.js"> 用相對路徑：把 skill 的
+      assets/dev-feedback.js 複製到跟這份 HTML 同一層才有效，
+      放不同層要改成 ../dev-feedback.js；用不到就把那行整行刪掉。
+      開啟方式：網址加 #f，或 Ctrl+Shift+F。
+  11. QA 卡片的 CSS/JS 已經內建。使用者在頁面上點文字問問題時，答案要做成
+      可展開的卡片插在那段旁邊 — 每輪換一個顏色，見 SKILL.md 的
+      「in-place QA 卡片」一節。
+  12. 產完之後主動用瀏覽器打開成品給使用者看。
+  ══════════════════════════════════════════════════════════════════
+-->
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文件標題 — 換成真正的標題</title>
+<style>
+  /* ── 配色：靛紫青（2026-07-29 定案）；s1..s5 是圖表資料色，順序固定 ── */
+  :root{
+    --measure:54rem; --bleed:72rem;
+    --face:Georgia,"Noto Serif TC","PingFang TC","Microsoft JhengHei",serif;
+    --face-ui:system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;
+    --bg:#f7f7fc; --surface:#ffffff; --ink:#26273a; --muted:#65677c;
+    --accent:#4f56c4; --accent-2:#0e9488; --accent-soft:rgba(79,86,196,.09);
+    --border:rgba(38,39,58,.13); --code-bg:rgba(38,39,58,.055);
+    --warn:#c8506b; --warn-bg:rgba(200,80,107,.10);
+    --ok:#0f8a5f; --ok-bg:rgba(15,138,95,.10);
+    --tip:#8b5cf6; --tip-bg:rgba(139,92,246,.10);
+    --s1:#4f56c4; --s2:#e0891f; --s3:#0e9488; --s4:#d15b78; --s5:#8b5cf6;
+    --grid:rgba(38,39,58,.09); --axis:rgba(38,39,58,.22);
+    color-scheme:light dark;
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#15151d; --surface:#1f2130; --ink:#e9e9f4; --muted:rgba(233,233,244,.62);
+      --accent:#949bea; --accent-2:#3ec4b0; --accent-soft:rgba(148,155,234,.15);
+      --border:rgba(233,233,244,.16); --code-bg:rgba(233,233,244,.075);
+      --warn:#e58a9e; --warn-bg:rgba(229,138,158,.14);
+      --ok:#4fc48d; --ok-bg:rgba(79,196,141,.14);
+      --tip:#b092fb; --tip-bg:rgba(176,146,251,.14);
+      --s1:#7f88e8; --s2:#e8a04a; --s3:#3ec4b0; --s4:#e8809a; --s5:#b092fb;
+      --grid:rgba(233,233,244,.10); --axis:rgba(233,233,244,.26);
+    }
+    mark{background:rgba(255,214,10,.26)}
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--face); font-size:17px; line-height:1.88;
+    -webkit-font-smoothing:antialiased; text-wrap:pretty;
+  }
+  main{max-width:var(--measure); margin:0 auto; padding:3.4rem 24px 5rem}
+  /* 圖表／寬表格破欄用 */
+  /* 位移用 position/left，不用 margin-left：figure{margin:1.8rem 0}、
+     .table-wrap{margin:1.3rem 0} 這類 shorthand 排在後面、權重相同，
+     會把 margin-left 歸零，破欄就失效（盒子有 72rem 寬卻不左移，撐出畫面）。 */
+  .bleed{width:min(var(--bleed),calc(100vw - 48px)); position:relative;
+    left:calc((var(--measure) - min(var(--bleed),100vw - 48px)) / 2)}
+  @media (max-width:900px){ .bleed{width:100%; left:0} }
+
+  /* ── header ── */
+  header{padding:0 0 1.5rem; border-bottom:1px solid var(--border); margin-bottom:2.4rem}
+  /* 純文字 kicker（不要改成膠囊 pill） */
+  .kicker{font-size:.82rem; letter-spacing:.08em; color:var(--accent); margin:0 0 .6rem}
+  h1{font-size:2.2rem; font-weight:700; line-height:1.22; letter-spacing:-.015em;
+    margin:0 0 .7rem; text-wrap:balance}
+  .subtitle{font-size:1.12rem; color:var(--muted); margin:0 0 1.2rem; line-height:1.65; max-width:42rem}
+  .meta{display:flex; flex-wrap:wrap; gap:.5rem 1.1rem; font-family:var(--face-ui);
+    font-size:.8rem; color:var(--muted); margin:0}
+  .meta span{display:inline-flex; align-items:center; gap:.4em}
+  .meta span+span::before{content:"·"; color:var(--border); margin-right:.7em}
+
+  /* ── TL;DR ── */
+  .tldr{background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    padding:1.3rem 1.5rem; margin:0 0 2rem; box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .tldr .label{font-family:var(--face-ui); font-size:.72rem; font-weight:700; letter-spacing:.1em;
+    color:var(--accent); margin:0 0 .5rem}
+  .tldr p{margin:.35rem 0}
+  .tldr ol{margin:.5rem 0 0; padding-left:1.3em}
+
+  /* ── headings & text ── */
+  h2{font-size:1.5rem; font-weight:700; line-height:1.38; margin:3rem 0 1rem; letter-spacing:-.01em}
+  h2::before{content:""; display:block; width:2.4rem; height:4px; background:var(--accent);
+    border-radius:2px; margin-bottom:.8rem}
+  h3{font-size:1.12rem; font-weight:700; margin:2rem 0 .55rem}
+  h3::before{content:"▸ "; color:var(--accent-2); font-weight:400}
+  p{margin:.95rem 0}
+  a{color:var(--accent); text-decoration:underline; text-underline-offset:3px;
+    text-decoration-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+  a:hover{text-decoration-color:var(--accent)}
+  ul,ol{padding-left:1.5em; margin:.95rem 0}
+  li{margin:.35rem 0} li::marker{color:var(--accent)}
+  hr{border:0; border-top:1px solid var(--border); margin:2.6rem 0}
+  strong{font-weight:700}
+  /* 螢光筆黃（跟 feedback mode 的標註黃同一支色）。深色模式降透明度，
+     底色仍讀得出黃、字維持淺色。 */
+  mark{background:rgba(255,214,10,.45); color:inherit;
+    padding:.05em .25em; border-radius:4px}
+
+  /* ── callouts ── */
+  .note,.warn,.ok,.tip{padding:.95rem 1.2rem; border-radius:11px; margin:1.3rem 0}
+  .note{background:var(--accent-soft); border-left:4px solid var(--accent)}
+  .warn{background:var(--warn-bg); border-left:4px solid var(--warn)}
+  .ok{background:var(--ok-bg); border-left:4px solid var(--ok)}
+  .tip{background:var(--tip-bg); border-left:4px solid var(--tip)}
+  .note>p,.warn>p,.ok>p,.tip>p{margin:.2rem 0}
+  .callout-label{font-family:var(--face-ui); font-size:.74rem; font-weight:700; letter-spacing:.08em}
+  .note .callout-label{color:var(--accent)} .warn .callout-label{color:var(--warn)}
+  .ok .callout-label{color:var(--ok)} .tip .callout-label{color:var(--tip)}
+
+  /* ── table ── */
+  .table-wrap{overflow-x:auto; margin:1.3rem 0}
+  table{border-collapse:collapse; width:100%; font-family:var(--face-ui);
+    font-size:.9rem; line-height:1.6}
+  th{text-align:left; font-weight:700; font-size:.78rem; letter-spacing:.04em;
+    color:var(--muted); border-bottom:2px solid var(--axis); padding:.5rem .7rem}
+  td{border-bottom:1px solid var(--border); padding:.6rem .7rem; vertical-align:middle}
+  tr:hover td{background:var(--accent-soft)}
+  .num{text-align:right; font-variant-numeric:tabular-nums}
+  .pill{display:inline-block; font-size:.72rem; font-weight:700; padding:.15em .55em;
+    border-radius:6px; background:var(--accent-soft); color:var(--accent)}
+  .pill.w{background:var(--warn-bg); color:var(--warn)}
+  .pill.g{background:var(--ok-bg); color:var(--ok)}
+
+  /* ── quote / code ── */
+  blockquote{margin:1.5rem 0; padding:.3rem 0 .3rem 1.3rem; border-left:4px solid var(--accent-2);
+    color:var(--muted); font-style:italic}
+  code{font-family:ui-monospace,"SF Mono",Menlo,monospace; font-size:.86em;
+    background:var(--code-bg); padding:.12em .38em; border-radius:5px}
+  pre{background:var(--code-bg); border:1px solid var(--border); border-radius:11px;
+    padding:1rem 1.2rem; overflow-x:auto; line-height:1.6; margin:1.3rem 0}
+  pre code{background:none; padding:0; font-size:.85rem}
+
+  /* ── 圖表元件庫 ── */
+  figure{margin:1.8rem 0}
+  img{max-width:100%; border-radius:10px}
+  .fig-title{font-family:var(--face-ui); font-size:.95rem; font-weight:700; margin:0 0 .15rem}
+  .fig-sub{font-family:var(--face-ui); font-size:.8rem; color:var(--muted); margin:0 0 .9rem}
+  figcaption{font-family:var(--face-ui); font-size:.78rem; color:var(--muted); margin-top:.6rem}
+  .panel{background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    padding:1.2rem 1.4rem}
+  .legend{display:flex; flex-wrap:wrap; gap:.3rem 1.1rem; font-family:var(--face-ui);
+    font-size:.78rem; color:var(--muted); margin:.8rem 0 0}
+  .legend i{display:inline-block; width:.7em; height:.7em; border-radius:3px; margin-right:.4em}
+
+  .cards{display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+    gap:.85rem; margin:1.5rem 0}
+  .card{background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    padding:1.05rem 1.15rem; position:relative; overflow:hidden}
+  .card::before{content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--s1)}
+  .card:nth-child(2)::before{background:var(--s3)}
+  .card:nth-child(3)::before{background:var(--s2)}
+  .card:nth-child(4)::before{background:var(--s4)}
+  .card .v{font-family:var(--face-ui); font-size:1.7rem; font-weight:700; line-height:1.15;
+    letter-spacing:-.02em}
+  .card .k{font-family:var(--face-ui); font-size:.79rem; color:var(--muted); margin-top:.3rem}
+  .card .d{font-family:var(--face-ui); font-size:.76rem; font-weight:700; margin-top:.35rem}
+  .d.up{color:var(--ok)} .d.down{color:var(--warn)}
+
+  .barlist{display:flex; flex-direction:column; gap:.6rem; margin:.2rem 0 0}
+  .barlist .row{display:grid; grid-template-columns:8.5rem 1fr auto; align-items:center; gap:.75rem;
+    font-family:var(--face-ui); font-size:.82rem}
+  .barlist .lbl{color:var(--ink); text-align:right; line-height:1.35}
+  .barlist .track{background:var(--grid); border-radius:5px; height:22px; position:relative}
+  .barlist .fill{height:100%; border-radius:5px}
+  .barlist .val{font-variant-numeric:tabular-nums; font-weight:700; color:var(--muted); min-width:3.2rem}
+  .barlist .row:hover .fill{filter:brightness(1.08)}
+
+  .compbar{display:flex; gap:2px; height:30px; border-radius:6px; overflow:hidden; margin:.2rem 0 0}
+  .compbar div{position:relative}
+  .compbar span{position:absolute; inset:0; display:grid; place-items:center;
+    font-family:var(--face-ui); font-size:.72rem; font-weight:700; color:#fff;
+    text-shadow:0 1px 2px rgba(0,0,0,.35)}
+
+  .meters{display:flex; flex-direction:column; gap:1rem; margin:.2rem 0 0}
+  .meter .top{display:flex; justify-content:space-between; font-family:var(--face-ui);
+    font-size:.82rem; margin-bottom:.35rem}
+  .meter .top b{font-variant-numeric:tabular-nums}
+  .meter .track{background:var(--grid); border-radius:6px; height:10px; position:relative}
+  .meter .fill{height:100%; border-radius:6px}
+  .meter .goal{position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--ink); opacity:.55}
+
+  .timeline{list-style:none; padding:0; margin:1.4rem 0; position:relative}
+  .timeline::before{content:""; position:absolute; left:7px; top:.6rem; bottom:.6rem;
+    width:2px; background:var(--grid)}
+  .timeline li{position:relative; padding-left:2.1rem; margin:0 0 1.15rem}
+  .timeline li::before{content:""; position:absolute; left:1px; top:.62em; width:14px; height:14px;
+    border-radius:50%; background:var(--s1); border:3px solid var(--surface);
+    box-shadow:0 0 0 1px var(--border)}
+  .timeline li:nth-child(2)::before{background:var(--s3)}
+  .timeline li:nth-child(3)::before{background:var(--s2)}
+  .timeline li:nth-child(4)::before{background:var(--s4)}
+  .timeline .when{font-family:var(--face-ui); font-size:.75rem; font-weight:700;
+    letter-spacing:.05em; color:var(--muted); display:block}
+  .timeline .what{font-weight:700}
+
+  .chart{width:100%; height:auto; display:block; overflow:visible}
+  .chart .grid{stroke:var(--grid); stroke-width:1}
+  .chart .axis{stroke:var(--axis); stroke-width:1}
+  .chart text{font-family:var(--face-ui); font-size:12px; fill:var(--muted)}
+  .chart .lbl-in{font-weight:700; fill:var(--ink); font-size:12.5px}
+  .chart .dot{r:4.5; stroke:var(--surface); stroke-width:2}
+
+  .spark{width:88px; height:22px; vertical-align:middle}
+  .spark path{fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round}
+
+  footer{margin-top:3.6rem; padding-top:1.3rem; border-top:1px solid var(--border);
+    font-family:var(--face-ui); font-size:.8rem; color:var(--muted)}
+
+  /* ── QA 卡片（in-place 問答用，配色／尺寸已定案勿改） ── */
+  .qa-badge{display:inline-flex;align-items:center;justify-content:center;
+    font-size:.82em;min-width:1.52em;height:1.52em;padding:0 .4em;margin:0 .12em 0 .42em;
+    border-radius:.5em;font-weight:700;font-family:ui-monospace,monospace;
+    vertical-align:middle;line-height:1;cursor:pointer;user-select:none;
+    box-shadow:0 1px 3px rgba(0,0,0,.22);transition:transform .12s,box-shadow .12s}
+  .qa-badge:hover{transform:scale(1.1);box-shadow:0 2px 7px rgba(0,0,0,.28)}
+  .qa-badge.on{filter:brightness(.82);box-shadow:inset 0 2px 4px rgba(0,0,0,.35)}
+  .qa-r1{background:#d90429;color:#fff}      .qa-r2{background:#0077b6;color:#fff}
+  .qa-r3{background:#f72585;color:#16161d}   .qa-r4{background:#ff9e00;color:#16161d}
+  .qa-r5{background:#7209b7;color:#fff}      .qa-r6{background:#06d6a0;color:#16161d}
+  .qa-card{display:none;margin:1rem 0 1.5rem;padding:1.05rem 1.25rem;background:var(--surface);
+    border:1px solid var(--border);border-radius:12px;box-shadow:0 6px 22px rgba(43,44,58,.10)}
+  .qa-card.open{display:block;animation:qaIn .18s ease-out}
+  @keyframes qaIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
+  .qa-c1{border-left:3px solid #d90429} .qa-c2{border-left:3px solid #0077b6}
+  .qa-c3{border-left:3px solid #f72585} .qa-c4{border-left:3px solid #ff9e00}
+  .qa-c5{border-left:3px solid #7209b7} .qa-c6{border-left:3px solid #06d6a0}
+  .qa-card .q{font-size:.85rem;font-weight:700;margin:0 0 .6rem}
+  .qa-q1{color:#d90429} .qa-q2{color:#0077b6} .qa-q3{color:#f72585}
+  .qa-q4{color:#ff9e00} .qa-q5{color:#7209b7} .qa-q6{color:#06d6a0}
+  @media (prefers-color-scheme:dark){
+    .qa-card{box-shadow:0 6px 22px rgba(0,0,0,.34)}
+    .qa-r5{background:#9d4edd} .qa-c5{border-left-color:#9d4edd} .qa-q5{color:#9d4edd}
+  }
+
+  @media print{
+    .no-print{display:none}
+    body{font-size:11.5pt; background:#fff}
+    main{max-width:100%; padding:0}
+    .bleed{width:100%; left:0}
+    .qa-card{display:block}
+  }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <p class="kicker">YYYY-MM-DD · 分析報告</p>
+  <h1>文件標題 — 換成真正的標題</h1>
+  <p class="subtitle">一句話副標：這份文件回答什麼問題、給誰看。</p>
+  <p class="meta">
+    <span>Claude · Opus 5</span>
+    <span>約 N 分鐘讀完</span>
+    <span>資料來源：換成真的</span>
+  </p>
+</header>
+
+<!-- 結論先行：讀者永遠先看「所以呢」。長文件一定要有 TL;DR。 -->
+<div class="tldr">
+  <p class="label">TL;DR</p>
+  <p>開頭就給結論。三到五句話講完「發現了什麼、所以該做什麼」，細節留給後面的章節。</p>
+  <ol>
+    <li><strong>第一個結論</strong> — 一句話。</li>
+    <li><strong>第二個結論</strong> — 一句話。</li>
+    <li><strong>第三個結論</strong> — 一句話。</li>
+  </ol>
+</div>
+
+<h2>章節標題（h2 是主要分節）</h2>
+<p>正文段落。行寬和行距已針對中文長文調好，不要另外調整。連結長這樣：<a href="https://example.com">example.com</a>，行內程式碼長這樣：<code>python3 scripts/build.py</code>，需要標記重點用 <mark>螢光筆</mark>。</p>
+
+<h3>子標題（h3 用於段內細分）</h3>
+<ul>
+  <li>清單項目一 — 每項一個完整的意思</li>
+  <li>清單項目二</li>
+</ul>
+
+<!-- ═══ 圖表元件 1：指標卡（有 3–4 個關鍵數字就用它開場） ═══ -->
+<div class="cards">
+  <div class="card"><div class="v">288</div><div class="k">指標一</div><div class="d up">↑ 12% vs 上月</div></div>
+  <div class="card"><div class="v">NT$1.2M</div><div class="k">指標二</div><div class="d down">↓ 0.6pp</div></div>
+  <div class="card"><div class="v">4.2%</div><div class="k">指標三</div></div>
+  <div class="card"><div class="v">3 週</div><div class="k">指標四</div></div>
+</div>
+
+<!-- ═══ 圖表元件 2：排行長條圖（排名、比大小；名稱在左邊，不需圖例） ═══ -->
+<figure class="bleed">
+  <p class="fig-title">圖表標題</p>
+  <p class="fig-sub">副標／資料範圍</p>
+  <div class="panel">
+    <div class="barlist">
+      <div class="row"><div class="lbl">項目一</div><div class="track"><div class="fill" style="width:78%;background:var(--s1)"></div></div><div class="val">112</div></div>
+      <div class="row"><div class="lbl">項目二</div><div class="track"><div class="fill" style="width:52%;background:var(--s3)"></div></div><div class="val">74</div></div>
+      <div class="row"><div class="lbl">項目三</div><div class="track"><div class="fill" style="width:34%;background:var(--s2)"></div></div><div class="val">49</div></div>
+      <div class="row"><div class="lbl">項目四</div><div class="track"><div class="fill" style="width:21%;background:var(--s4)"></div></div><div class="val">30</div></div>
+    </div>
+  </div>
+  <figcaption>一句話說這張圖要看什麼。</figcaption>
+</figure>
+
+<!-- ═══ 圖表元件 3：趨勢折線圖（時間序列）═══
+     座標系：x 56→730、y 20(=最大值)→210(=0)。改資料時同步改 polyline / path / 圓點 / 軸標。 -->
+<figure class="bleed">
+  <p class="fig-title">圖表標題</p>
+  <p class="fig-sub">副標／資料範圍</p>
+  <div class="panel">
+    <svg class="chart" viewBox="0 0 760 268" role="img" aria-label="趨勢折線圖">
+      <line class="grid" x1="56" y1="20" x2="740" y2="20"/>
+      <line class="grid" x1="56" y1="115" x2="740" y2="115"/>
+      <line class="axis" x1="56" y1="210" x2="740" y2="210"/>
+      <text x="48" y="24" text-anchor="end">100</text>
+      <text x="48" y="119" text-anchor="end">50</text>
+      <text x="48" y="214" text-anchor="end">0</text>
+
+      <path d="M56,149 L191,132 L326,138 L460,102 L595,79 L730,62 L730,210 L56,210 Z"
+            fill="var(--s1)" opacity=".10"/>
+      <polyline points="56,149 191,132 326,138 460,102 595,79 730,62"
+            fill="none" stroke="var(--s1)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+      <polyline points="56,172 191,161 326,151 460,147 595,126 730,113"
+            fill="none" stroke="var(--s3)" stroke-width="2.5" stroke-dasharray="6 4" stroke-linejoin="round"/>
+
+      <circle class="dot" cx="56" cy="149" fill="var(--s1)"/><circle class="dot" cx="191" cy="132" fill="var(--s1)"/>
+      <circle class="dot" cx="326" cy="138" fill="var(--s1)"/><circle class="dot" cx="460" cy="102" fill="var(--s1)"/>
+      <circle class="dot" cx="595" cy="79" fill="var(--s1)"/><circle class="dot" cx="730" cy="62" fill="var(--s1)"/>
+      <circle class="dot" cx="730" cy="113" fill="var(--s3)"/>
+
+      <text class="lbl-in" x="722" y="48" text-anchor="end">數列一 78</text>
+      <text class="lbl-in" x="722" y="133" text-anchor="end">數列二 51</text>
+
+      <text x="56" y="234" text-anchor="middle">2月</text>
+      <text x="191" y="234" text-anchor="middle">3月</text>
+      <text x="326" y="234" text-anchor="middle">4月</text>
+      <text x="460" y="234" text-anchor="middle">5月</text>
+      <text x="595" y="234" text-anchor="middle">6月</text>
+      <text x="730" y="234" text-anchor="middle">7月</text>
+    </svg>
+    <p class="legend">
+      <span><i style="background:var(--s1)"></i>數列一</span>
+      <span><i style="background:var(--s3)"></i>數列二</span>
+    </p>
+  </div>
+  <figcaption>兩條以上一定要有圖例，最後一點直接標數字。</figcaption>
+</figure>
+
+<!-- ═══ 圖表元件 4：分組直條圖（同類別下比兩三個數列）═══
+     每組兩根：x=組起點、x+48；height = 210 - y。 -->
+<figure class="bleed">
+  <p class="fig-title">圖表標題</p>
+  <p class="fig-sub">副標／資料範圍</p>
+  <div class="panel">
+    <svg class="chart" viewBox="0 0 760 268" role="img" aria-label="分組直條圖">
+      <line class="grid" x1="56" y1="20" x2="740" y2="20"/>
+      <line class="grid" x1="56" y1="83" x2="740" y2="83"/>
+      <line class="grid" x1="56" y1="146" x2="740" y2="146"/>
+      <line class="axis" x1="56" y1="210" x2="740" y2="210"/>
+      <text x="48" y="24" text-anchor="end">80</text>
+      <text x="48" y="150" text-anchor="end">20</text>
+      <text x="48" y="214" text-anchor="end">0</text>
+
+      <rect x="82"  y="63"  width="46" height="147" rx="4" fill="var(--s1)"/>
+      <rect x="130" y="113" width="46" height="97"  rx="4" fill="var(--s3)"/>
+      <rect x="218" y="96"  width="46" height="114" rx="4" fill="var(--s1)"/>
+      <rect x="266" y="79"  width="46" height="131" rx="4" fill="var(--s3)"/>
+      <rect x="354" y="41"  width="46" height="169" rx="4" fill="var(--s1)"/>
+      <rect x="402" y="129" width="46" height="81"  rx="4" fill="var(--s3)"/>
+      <rect x="490" y="117" width="46" height="93"  rx="4" fill="var(--s1)"/>
+      <rect x="538" y="87"  width="46" height="123" rx="4" fill="var(--s3)"/>
+      <rect x="626" y="79"  width="46" height="131" rx="4" fill="var(--s1)"/>
+      <rect x="674" y="139" width="46" height="71"  rx="4" fill="var(--s3)"/>
+
+      <text x="153" y="234" text-anchor="middle">類別一</text>
+      <text x="289" y="234" text-anchor="middle">類別二</text>
+      <text x="425" y="234" text-anchor="middle">類別三</text>
+      <text x="561" y="234" text-anchor="middle">類別四</text>
+      <text x="697" y="234" text-anchor="middle">類別五</text>
+    </svg>
+    <p class="legend">
+      <span><i style="background:var(--s1)"></i>數列一</span>
+      <span><i style="background:var(--s3)"></i>數列二</span>
+    </p>
+  </div>
+  <figcaption>一句話說這張圖要看什麼。</figcaption>
+</figure>
+
+<!-- ═══ 圖表元件 5：組成比例條（佔比；取代圓餅圖）═══ flex 值 = 百分比 -->
+<figure class="bleed">
+  <p class="fig-title">圖表標題</p>
+  <div class="panel">
+    <div class="compbar">
+      <div style="flex:42;background:var(--s1)"><span>項目一 42%</span></div>
+      <div style="flex:26;background:var(--s3)"><span>項目二 26%</span></div>
+      <div style="flex:18;background:var(--s2)"><span>項目三 18%</span></div>
+      <div style="flex:14;background:var(--s4)"><span>其他 14%</span></div>
+    </div>
+  </div>
+  <figcaption>一句話說這張圖要看什麼。</figcaption>
+</figure>
+
+<!-- ═══ 圖表元件 6：目標進度條（達成率；.goal 是目標線）═══ -->
+<figure class="bleed">
+  <div class="panel">
+    <div class="meters">
+      <div class="meter">
+        <div class="top"><span>項目一</span><b>1,840 / 2,400</b></div>
+        <div class="track"><div class="fill" style="width:77%;background:var(--s1)"></div><div class="goal" style="left:90%"></div></div>
+      </div>
+      <div class="meter">
+        <div class="top"><span>項目二</span><b>73%</b></div>
+        <div class="track"><div class="fill" style="width:73%;background:var(--s3)"></div><div class="goal" style="left:100%"></div></div>
+      </div>
+    </div>
+  </div>
+  <figcaption>深色細線是目標值。</figcaption>
+</figure>
+
+<!-- ═══ 圖表元件 7：時間軸（里程碑、事件順序）═══ -->
+<ul class="timeline">
+  <li><span class="when">2026-07-01</span><span class="what">事件標題</span> — 一句話說明。</li>
+  <li><span class="when">2026-07-15</span><span class="what">事件標題</span> — 一句話說明。</li>
+  <li><span class="when">今天</span><span class="what">事件標題</span> — 一句話說明。</li>
+</ul>
+
+<!-- ═══ 圖表元件 8：表格 + 內嵌 sparkline ═══
+     sparkline 座標系：x 2→86、y 3(高)→19(低)。 -->
+<div class="table-wrap bleed">
+  <table>
+    <thead><tr><th>項目</th><th>趨勢</th><th class="num">數值</th><th class="num">變化</th><th>狀態</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>項目一</td>
+        <td><svg class="spark" viewBox="0 0 88 22"><path d="M2,17 L19,14 L36,15 L53,9 L70,6 L86,3" stroke="var(--s1)"/></svg></td>
+        <td class="num">412</td><td class="num">+18%</td><td><span class="pill g">上升</span></td>
+      </tr>
+      <tr>
+        <td>項目二</td>
+        <td><svg class="spark" viewBox="0 0 88 22"><path d="M2,8 L19,10 L36,7 L53,12 L70,14 L86,17" stroke="var(--s4)"/></svg></td>
+        <td class="num">203</td><td class="num">−9%</td><td><span class="pill w">下滑</span></td>
+      </tr>
+      <tr>
+        <td>項目三</td>
+        <td><svg class="spark" viewBox="0 0 88 22"><path d="M2,12 L19,11 L36,13 L53,11 L70,12 L86,10" stroke="var(--s3)"/></svg></td>
+        <td class="num">156</td><td class="num">+2%</td><td><span class="pill">持平</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h2>提示框（四種語意，挑用得到的）</h2>
+<div class="note"><p class="callout-label">NOTE</p><p>重點補充、值得注意的 insight。</p></div>
+<div class="warn"><p class="callout-label">注意</p><p>風險、地雷、還沒驗證的假設。</p></div>
+<div class="ok"><p class="callout-label">已驗證</p><p>實測過、有數據支撐的結論。</p></div>
+<div class="tip"><p class="callout-label">建議</p><p>可以這樣做、下一步的提案。</p></div>
+
+<h2>引用與程式碼</h2>
+<blockquote>引用別人的話或文件原文用 blockquote。</blockquote>
+
+<pre><code># 多行程式碼區塊
+git add -A &amp;&amp; git commit -m "message" &amp;&amp; git push</code></pre>
+
+<!-- ═══ QA 卡片示範（使用者在頁面上點文字提問時用；每輪換一個顏色）═══
+<span class="qa-badge qa-r1" data-qa="qa1-1" role="button" tabindex="0"
+  aria-expanded="false" title="第 1 輪 · 問題 1">Q1</span>
+<div class="qa-card qa-c1" id="qa1-1">
+  <p class="q qa-q1">第 1 輪 · Q1 — 使用者原本的問題</p>
+  <p>答案。</p>
+</div>
+-->
+
+<footer>
+  Generated by Claude · YYYY-MM-DD
+</footer>
+
+</main>
+
+<script>
+/* QA 卡片開合。capture 且註冊在 dev-feedback.js 之前，
+   這樣 feedback mode 開著時點徽章是展開答案、點其他地方才是留言。 */
+document.addEventListener('click', function(e){
+  var b = e.target.closest && e.target.closest('.qa-badge');
+  if(!b) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  var card = document.getElementById(b.dataset.qa);
+  if(!card) return;
+  var open = card.classList.toggle('open');
+  b.classList.toggle('on', open);
+  b.setAttribute('aria-expanded', open);
+  if(open) card.scrollIntoView({block:'nearest', behavior:'smooth'});
+}, true);
+</script>
+<!-- feedback mode（選用）：開啟方式 = 網址加 #f，或 Ctrl+Shift+F。
+     dev-feedback.js 要跟這份 HTML 放同一層；不同層時 src 改成 ../dev-feedback.js。
+     用不到就把下面這行 script 刪掉。 -->
+<script src="dev-feedback.js"></script>
+</body>
+</html>
